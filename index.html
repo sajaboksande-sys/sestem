@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قسم المبيعات واستلام الطلبات - مغسلة السجاد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3f37c9;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg); color: var(--text); padding: 25px; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.25);
+            margin-bottom: 25px;
+        }
+
+        .header-logo-container { display: flex; align-items: center; gap: 15px; }
+        .logo-img { width: 60px; height: 60px; object-fit: cover; border-radius: 12px; background: white; padding: 2px; }
+
+        .btn-admin-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            backdrop-filter: blur(5px);
+            transition: 0.3s;
+        }
+        .btn-admin-link:hover { background: white; color: var(--primary-dark); }
+
+        .container { display: grid; grid-template-columns: 1fr 2.2fr; gap: 25px; }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            border: 1px solid var(--border);
+        }
+
+        h2 { font-size: 18px; color: var(--text); margin-bottom: 20px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .calc-preview {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .calc-preview p { display: flex; justify-content: space-between; margin-bottom: 8px; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table th, table td { padding: 12px; text-align: right; border-bottom: 1px solid var(--border); font-size: 13px; }
+        table th { background: #f8fafc; font-weight: 700; color: #64748b; }
+
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+        .badge-pending { background: #fef3c7; color: #b45309; }
+        .badge-delivered { background: #d1fae5; color: #047857; }
+
+        .btn-action { border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; margin-left: 3px; }
+        .btn-print { background: #3b82f6; color: white; }
+        .btn-status { background: var(--success); color: white; }
+
+        /* --- تصميم قالب الفاتورة المطبوعة --- */
+        #invoice-print-area { display: none; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #invoice-print-area, #invoice-print-area * { visibility: visible; }
+            #invoice-print-area {
+                display: block !important;
+                position: absolute;
+                left: 0; top: 0; width: 100%;
+                padding: 20px;
+                background: white;
+                color: black;
+            }
+            .invoice-box {
+                border: 2px solid #000;
+                padding: 20px;
+                border-radius: 10px;
+                max-width: 700px;
+                margin: auto;
+            }
+            .inv-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 15px; }
+            .inv-header img { width: 80px; height: 80px; object-fit: contain; }
+            .inv-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+            .inv-table th, .inv-table td { border: 1px solid #000; padding: 8px; text-align: right; }
+            .inv-footer { text-align: center; margin-top: 30px; font-size: 12px; border-top: 1px dashed #000; padding-top: 10px; }
+        }
+
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-logo-container">
+            <img id="logoDisplay" class="logo-img" src="" alt="شعار" style="display:none;">
+            <div>
+                <h1>مغسلة السجاد والمفروشات</h1>
+                <p style="font-size: 13px; opacity: 0.9;">تسجيل الطلبات وطباعة الفواتير</p>
+            </div>
+        </div>
+        <a href="admin.html" class="btn-admin-link">🔒 لوحة الإدارة</a>
+    </header>
+
+    <div class="container">
+        <!-- نموذج الإدخال والإعدادات -->
+        <div>
+           
+
+            <!-- الفاتورة -->
+            <div class="card">
+                <h2>تسجيل فاتورة جديدة</h2>
+                <form id="orderForm" onsubmit="event.preventDefault(); saveOrder();">
+                    <div class="form-group">
+                        <label>اسم الزبون</label>
+                        <input type="text" id="custName" required placeholder="أدخل اسم الزبون">
+                    </div>
+                    <div class="form-group">
+                        <label>رقم الهاتف</label>
+                        <input type="tel" id="custPhone" required placeholder="09xxxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label>نوع الخدمة/الصنف</label>
+                        <select id="itemSelect" onchange="calculateTotal()" required>
+                            <option value="">اختر الخدمة...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الكمية (عدد القطع / المتر المربع)</label>
+                        <input type="number" id="qty" min="1" value="1" oninput="calculateTotal()" required>
+                    </div>
+                    <div class="form-group">
+                        <label>العربون المدفوع (د.ل)</label>
+                        <input type="number" id="deposit" min="0" value="0" oninput="calculateTotal()">
+                    </div>
+
+                    <div class="calc-preview">
+                        <p><span>الإجمالي الكلي:</span> <span id="totalPrice">0 د.ل</span></p>
+                        <p><span>المتبقي عند التسليم:</span> <span id="remainingPrice" style="color: #e63946;">0 د.ل</span></p>
+                    </div>
+
+                    <button type="submit" class="btn-submit">حفظ وتأكيد الفاتورة</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- سجل الفواتير -->
+        <div class="card">
+            <h2>سجل الفواتير والطلبات</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الزبون</th>
+                            <th>الهاتف</th>
+                            <th>الخدمة</th>
+                            <th>الإجمالي</th>
+                            <th>العربون</th>
+                            <th>المتبقي</th>
+                            <th>الحالة</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- منطقة الفاتورة المخفية الجاهزة للطباعة -->
+    <div id="invoice-print-area">
+        <div class="invoice-box">
+            <div class="inv-header">
+                <div>
+                    <h2>مغسلة السجاد والمفروشات</h2>
+                    <p id="invDate"></p>
+                    <p id="invId"></p>
+                </div>
+                <img id="invLogo" src="" alt="Logo" style="display:none;">
+            </div>
+
+            <h3>فاتورة استلام طلب</h3>
+            <br>
+            <p><b>اسم الزبون:</b> <span id="invCustName"></span></p>
+            <p><b>رقم الهاتف:</b> <span id="invCustPhone"></span></p>
+
+            <table class="inv-table">
+                <thead>
+                    <tr>
+                        <th>الخدمة / الصنف</th>
+                        <th>الكمية</th>
+                        <th>الإجمالي</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="invItem"></td>
+                        <td id="invQty"></td>
+                        <td id="invTotal"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="text-align: left; margin-top: 15px;">
+                <p><b>العربون المدفوع:</b> <span id="invDeposit"></span> د.ل</p>
+                <p><b>المبلغ المتبقي:</b> <span id="invRemaining" style="font-size: 18px;"></span> د.ل</p>
+            </div>
+
+            <div class="inv-footer">
+                <p>شكراً لتعاملكم معنا! - يرجى الاحتفاظ بالفاتورة عند الاستلام</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let items = JSON.parse(localStorage.getItem('carpet_items')) || [];
+        let orders = JSON.parse(localStorage.getItem('carpet_orders')) || [];
+        let savedLogo = localStorage.getItem('carpet_logo') || '';
+
+        
+
+        function renderLogo() {
+            if (savedLogo) {
+                document.getElementById('logoDisplay').src = savedLogo;
+                document.getElementById('logoDisplay').style.display = 'block';
+                document.getElementById('invLogo').src = savedLogo;
+                document.getElementById('invLogo').style.display = 'block';
+            }
+        }
+
+        function loadItems() {
+            const select = document.getElementById('itemSelect');
+            select.innerHTML = '<option value="">اختر الخدمة...</option>';
+            items.forEach((item, index) => {
+                select.innerHTML += `<option value="${index}">${item.name} - ${item.price} د.ل</option>`;
+            });
+        }
+
+        function calculateTotal() {
+            const itemIndex = document.getElementById('itemSelect').value;
+            const qty = parseFloat(document.getElementById('qty').value) || 0;
+            const deposit = parseFloat(document.getElementById('deposit').value) || 0;
+
+            if (itemIndex !== "") {
+                const price = items[itemIndex].price;
+                const total = price * qty;
+                const remaining = total - deposit;
+
+                document.getElementById('totalPrice').innerText = total + ' د.ل';
+                document.getElementById('remainingPrice').innerText = (remaining > 0 ? remaining : 0) + ' د.ل';
+            } else {
+                document.getElementById('totalPrice').innerText = '0 د.ل';
+                document.getElementById('remainingPrice').innerText = '0 د.ل';
+            }
+        }
+
+        function saveOrder() {
+            const itemIndex = document.getElementById('itemSelect').value;
+            const custName = document.getElementById('custName').value;
+            const custPhone = document.getElementById('custPhone').value;
+            const qty = parseFloat(document.getElementById('qty').value);
+            const deposit = parseFloat(document.getElementById('deposit').value) || 0;
+
+            const selectedItem = items[itemIndex];
+            const total = selectedItem.price * qty;
+            const remaining = total - deposit;
+
+            const newOrder = {
+                id: Date.now(),
+                custName,
+                custPhone,
+                itemName: selectedItem.name,
+                qty,
+                total,
+                deposit,
+                remaining: remaining > 0 ? remaining : 0,
+                status: 'قيد المغسلة',
+                date: new Date().toLocaleDateString('ar-LY')
+            };
+
+            orders.push(newOrder);
+            localStorage.setItem('carpet_orders', JSON.stringify(orders));
+            document.getElementById('orderForm').reset();
+            calculateTotal();
+            renderOrders();
+        }
+
+        function toggleStatus(id) {
+            orders = orders.map(o => {
+                if (o.id === id) o.status = o.status === 'قيد المغسلة' ? 'تم التسليم' : 'قيد المغسلة';
+                return o;
+            });
+            localStorage.setItem('carpet_orders', JSON.stringify(orders));
+            renderOrders();
+        }
+
+        // طباعة الفاتورة
+        function printInvoice(id) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+
+            document.getElementById('invDate').innerText = 'التاريخ: ' + order.date;
+            document.getElementById('invId').innerText = 'رقم الفاتورة: #' + order.id.toString().slice(-5);
+            document.getElementById('invCustName').innerText = order.custName;
+            document.getElementById('invCustPhone').innerText = order.custPhone;
+            document.getElementById('invItem').innerText = order.itemName;
+            document.getElementById('invQty').innerText = order.qty;
+            document.getElementById('invTotal').innerText = order.total + ' د.ل';
+            document.getElementById('invDeposit').innerText = order.deposit;
+            document.getElementById('invRemaining').innerText = order.remaining;
+
+            window.print();
+        }
+
+        function renderOrders() {
+            const tbody = document.getElementById('ordersTable');
+            tbody.innerHTML = '';
+            orders.slice().reverse().forEach(o => {
+                const isDelivered = o.status === 'تم التسليم';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${o.custName}</b></td>
+                        <td>${o.custPhone}</td>
+                        <td>${o.itemName} (${o.qty})</td>
+                        <td><b>${o.total} د.ل</b></td>
+                        <td style="color:green">${o.deposit} د.ل</td>
+                        <td style="color:red">${o.remaining} د.l</td>
+                        <td><span class="badge ${isDelivered ? 'badge-delivered' : 'badge-pending'}">${o.status}</span></td>
+                        <td>
+                            <button class="btn-action btn-print" onclick="printInvoice(${o.id})">🖨️ طباعة</button>
+                            <button class="btn-action btn-status" onclick="toggleStatus(${o.id})">
+                                ${isDelivered ? 'إلغاء' : 'تسليم'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        renderLogo();
+        loadItems();
+        renderOrders();
+    </script>
+</body>
+</html>
